@@ -1,6 +1,6 @@
 package com.fpslayer.overlay
 
-import android.app.*
+import android.app.Service
 import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
@@ -58,7 +58,7 @@ class RecorderService : Service() {
     }
 
     private fun begin(intent: Intent) {
-        val audio = Prefs.audio(this) &&
+        val audio = Prefs.getBool(this, Prefs.MIC, false) &&
             checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
         startFg(audio)
         val code = intent.getIntExtra(EXTRA_CODE, 0)
@@ -85,7 +85,7 @@ class RecorderService : Service() {
         val n = Notification.Builder(this, CHANNEL)
             .setSmallIcon(android.R.drawable.presence_video_online)
             .setContentTitle("FPS Layer is recording")
-            .setContentText("${Prefs.quality(this)}p · ${Prefs.fps(this)} fps")
+            .setContentText("${Prefs.getInt(this, Prefs.QUALITY, 1080)}p · ${Prefs.getInt(this, Prefs.FPS, 60)} fps")
             .setOngoing(true)
             .addAction(Notification.Action.Builder(Icon.createWithResource(this, android.R.drawable.ic_media_pause), "Stop", stopPi).build())
             .build()
@@ -98,13 +98,13 @@ class RecorderService : Service() {
 
     @Suppress("DEPRECATION")
     private fun startRecording(code: Int, data: Intent, audio: Boolean) {
-        val fps = Prefs.fps(this)
-        val shortSide = Prefs.quality(this)
+        val fps = Prefs.getInt(this, Prefs.FPS, 60)
+        val shortSide = Prefs.getInt(this, Prefs.QUALITY, 1080)
 
         val wm = getSystemService(Context.WINDOW_SERVICE) as WindowManager
         val dm = DisplayMetrics().also { wm.defaultDisplay.getRealMetrics(it) }
         val ratio = maxOf(dm.widthPixels, dm.heightPixels).toFloat() / minOf(dm.widthPixels, dm.heightPixels)
-        val longSide = (shortSide * ratio).toInt() and 1.inv()          // even number
+        val longSide = (shortSide * ratio).toInt() and 1.inv()
         val portrait = dm.heightPixels >= dm.widthPixels
         val outW = if (portrait) shortSide else longSide
         val outH = if (portrait) longSide else shortSide
@@ -124,7 +124,7 @@ class RecorderService : Service() {
             mr.setAudioSamplingRate(44_100)
         }
         mr.setVideoSize(outW, outH)
-        mr.setVideoFrameRate(fps)                 // forced fps chosen in the app
+        mr.setVideoFrameRate(fps)
         mr.setVideoEncodingBitRate(bitrate)
         mr.setOutputFile(fd)
         mr.prepare()
@@ -145,7 +145,6 @@ class RecorderService : Service() {
         toast("Recording ${outW}x$outH @ $fps fps")
     }
 
-    /** Saves to /storage/emulated/0/Download/Screen_record_Fazk.me/ (created automatically). */
     private fun openOutput(): FileDescriptor {
         val name = "Screen_record_" + SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date()) + ".mp4"
         if (Build.VERSION.SDK_INT >= 29) {
@@ -176,7 +175,7 @@ class RecorderService : Service() {
         val r = recorder ?: return
         recorder = null
         var ok = true
-        try { r.stop() } catch (e: RuntimeException) { ok = false }   // thrown if stopped too quickly
+        try { r.stop() } catch (e: RuntimeException) { ok = false }
         r.reset(); r.release()
         display?.release(); display = null
         projection?.stop(); projection = null
