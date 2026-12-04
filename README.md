@@ -1,15 +1,19 @@
 # FPS Layer 1.5 (source)
 
-Open this folder in **Android Studio** (Koala or newer), let Gradle sync, then
-**Build > Build Bundle(s) / APK(s) > Build APK(s)**. The debug APK is signed automatically:
-`app/build/outputs/apk/debug/app-debug.apk`.
-(No Gradle wrapper is included; Android Studio uses its own Gradle. For command line run `gradle wrapper` once.)
+Open in **Android Studio** (Koala+), let Gradle sync, **Build > Build APK(s)**.
+Or push to GitHub: `.github/workflows/build.yml` builds `app-debug.apk` for you (Actions tab).
 
-Features
-- Quality: 720p / 1080p / 1440p (short side; aspect ratio follows your screen)
-- Recording FPS forced to 30 / 60 / 120 (written into the encoder, not read from the screen)
-- Sound switch (microphone)
-- Saves to /storage/emulated/0/Download/Screen_record_Fazk.me/ (auto-created, MediaStore on Android 10+)
-- "Contact me" glass pill + small round Telegram icon -> https://t.me/heloimal (also on the overlay)
-- Frosted-glass UI (real blur on Android 12+, translucent gradient on older)
-- Draggable FPS overlay layer
+Everything from FPS Layer 1.4 is kept:
+- Status panel, overlay + notification permission buttons
+- Measurement mode: Auto / Record + FPS layer / Screen capture (no ADB) / SurfaceFlinger layer (ADB)
+- Overlay appearance: update interval, text size, opacity, FPS graph, colour by FPS, lock position (touch-through)
+- Overlay stats: RAM, battery, power draw (W), temperature + heat level
+- Start / Stop overlay, ADB setup text + Copy ADB command
+- Quick Settings tiles: FPS Record, FPS Capture
+- About
+
+New in 1.5:
+- Quality 720p / 1080p / 1440p, forced recording FPS 30 / 60 / 120 (output re-drawn at a fixed rate)
+- Two record buttons: mic OFF and mic ON
+- Saves to /storage/emulated/0/Download/Screen_record_Fazk.me/ (auto-created)
+- Glass UI, "Contact me" pill + small round Telegram icon (also on the overlay) -> https://t.me/heloimal
