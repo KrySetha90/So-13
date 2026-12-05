@@ -160,7 +160,9 @@ class CaptureService : Service() {
         val portrait = dm.heightPixels >= dm.widthPixels
         val outW = if (portrait) shortSide else longSide
         val outH = if (portrait) longSide else shortSide
-        val bitrate = (outW.toLong() * outH * fps * 0.1).coerceIn(4_000_000L, 90_000_000L).toInt()
+        val bitrate = ((outW.toLong() * outH * fps) * 0.1)
+            .coerceIn(4_000_000.0, 90_000_000.0)
+            .toInt()
 
         val fd = openOutput()
         val mr = if (Build.VERSION.SDK_INT >= 31) MediaRecorder(this) else @Suppress("DEPRECATION") MediaRecorder()
@@ -270,3 +272,4 @@ class CaptureService : Service() {
         super.onDestroy()
     }
 }
+
